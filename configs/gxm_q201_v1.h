@@ -1,0 +1,43 @@
+/* SPDX-License-Identifier: (GPL-2.0+ OR MIT) */
+/*
+ * boot-lite firmware config for gxm_q201_v1 (aml-s912-pc)
+ * Extracted from board/amlogic/configs/gxm_q201_v1.h
+ */
+
+#ifndef __BOOT_LITE_GXM_Q201_V1_H__
+#define __BOOT_LITE_GXM_Q201_V1_H__
+
+/* CPU */
+#define CONFIG_CPU_CLK				1200
+
+/* DDR */
+#define CONFIG_DDR_CLK				912
+#define CONFIG_DDR4_CLK				912
+#define CONFIG_DDR_TYPE				CONFIG_DDR_TYPE_DDR4
+#define CONFIG_DDR_CHANNEL_SET			CONFIG_DDR0_RANK01
+#define CONFIG_DDR_SIZE				0
+#define CONFIG_DDR_FULL_TEST			1
+
+/* Power */
+#define CONFIG_VCCKA_INIT_VOLTAGE		1120
+#define CONFIG_VCCKB_INIT_VOLTAGE		1050
+#define CONFIG_VDDEE_INIT_VOLTAGE		1000
+#define CONFIG_VDDEE_SLEEP_VOLTAGE		850
+
+/* Customer */
+#define CONFIG_AML_CUSTOMER_ID			0
+
+/* CEC */
+#define CONFIG_CEC_OSD_NAME			"AML-S912-PC"
+#define CONFIG_CEC_WAKEUP
+
+/* IR Remote */
+#define CONFIG_IR_REMOTE_POWER_UP_KEY_CNT	4
+#define CONFIG_IR_REMOTE_USE_PROTOCOL		0
+#define CONFIG_IR_REMOTE_POWER_UP_KEY_VAL1	0xE51AFB04
+#define CONFIG_IR_REMOTE_POWER_UP_KEY_VAL2	0xFFFFFFFF
+#define CONFIG_IR_REMOTE_POWER_UP_KEY_VAL3	0xFFFFFFFF
+#define CONFIG_IR_REMOTE_POWER_UP_KEY_VAL4	0xBA45BD02
+#define CONFIG_IR_REMOTE_POWER_UP_KEY_VAL5	0xFFFFFFFF
+
+#endif

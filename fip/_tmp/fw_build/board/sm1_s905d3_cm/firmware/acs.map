@@ -1,0 +1,86 @@
+
+Discarded input sections
+
+ .text          0x0000000000000000        0x0 /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/build_message.o
+ .data          0x0000000000000000        0x0 /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/build_message.o
+ .bss           0x0000000000000000        0x0 /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/build_message.o
+ .rodata.build_message
+                0x0000000000000000       0x48 /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/build_message.o
+ .debug_info    0x0000000000000000       0x52 /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/build_message.o
+ .debug_abbrev  0x0000000000000000       0x43 /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/build_message.o
+ .debug_aranges
+                0x0000000000000000       0x20 /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/build_message.o
+ .debug_line    0x0000000000000000       0x28 /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/build_message.o
+ .debug_str     0x0000000000000000      0x109 /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/build_message.o
+ .comment       0x0000000000000000       0x64 /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/build_message.o
+ .text          0x0000000000000000        0x0 /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/acs.o
+ .data          0x0000000000000000        0x0 /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/acs.o
+ .bss           0x0000000000000000        0x0 /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/acs.o
+ .data          0x0000000000000000        0x0 /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/acs_entry.o
+ .bss           0x0000000000000000        0x0 /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/acs_entry.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+*default*        0x0000000000000000 0xffffffffffffffff
+
+Linker script and memory map
+
+                0x00000000fffaf000                . = 0xfffaf000
+
+.               0x00000000fffaf000      0x6f8
+                0x00000000fffaf000                __RO_START__ = .
+ *acs_entry.o(.text*)
+ .text          0x00000000fffaf000       0x10 /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/acs_entry.o
+                0x00000000fffaf000                acs_entry
+ *(.text*)
+ *(.data*)
+ .data.__ddr_reg
+                0x00000000fffaf010       0x30 /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/acs.o
+                0x00000000fffaf010                __ddr_reg
+ .data.__bl2_reg
+                0x00000000fffaf040      0x100 /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/acs.o
+                0x00000000fffaf040                __bl2_reg
+ .data.__acs_set
+                0x00000000fffaf140       0xa0 /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/acs.o
+                0x00000000fffaf140                __acs_set
+ .data.__pll_setting
+                0x00000000fffaf1e0       0x80 /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/acs.o
+                0x00000000fffaf1e0                __pll_setting
+ *(.ddr_settings*)
+ .ddr_settings  0x00000000fffaf260      0x498 /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/acs.o
+                0x00000000fffaf260                __ddr_setting
+LOAD /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/build_message.o
+LOAD /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/acs.o
+LOAD /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/acs_entry.o
+OUTPUT(/home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/acs.elf elf64-littleaarch64)
+
+.iplt           0x00000000fffaf6f8        0x0
+ .iplt          0x0000000000000000        0x0 /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/build_message.o
+
+.igot.plt       0x00000000fffaf6f8        0x0
+ .igot.plt      0x0000000000000000        0x0 /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/build_message.o
+
+.rela.dyn       0x00000000fffaf6f8        0x0
+ .rela.iplt     0x0000000000000000        0x0 /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/build_message.o
+
+.debug_info     0x0000000000000000      0xaa0
+ .debug_info    0x0000000000000000      0xaa0 /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/acs.o
+
+.debug_abbrev   0x0000000000000000       0xfb
+ .debug_abbrev  0x0000000000000000       0xfb /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/acs.o
+
+.debug_aranges  0x0000000000000000       0x20
+ .debug_aranges
+                0x0000000000000000       0x20 /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/acs.o
+
+.debug_line     0x0000000000000000       0xf9
+ .debug_line    0x0000000000000000       0xf9 /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/acs.o
+
+.debug_str      0x0000000000000000      0xa7e
+ .debug_str     0x0000000000000000      0xa7e /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/acs.o
+                                        0xac9 (size before relaxing)
+
+.comment        0x0000000000000000       0x63
+ .comment       0x0000000000000000       0x63 /home/dxue/git/libretech-builder/vendor/amlogic/boot-lite/fip/_tmp/fw_build/board/sm1_s905d3_cm/firmware/acs.o
+                                         0x64 (size before relaxing)

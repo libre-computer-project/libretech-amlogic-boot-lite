@@ -1,0 +1,40 @@
+/* SPDX-License-Identifier: (GPL-2.0+ OR MIT) */
+/*
+ * boot-lite firmware config for g12b_w400_v1 (aml-a311d-cc)
+ * Extracted from board/amlogic/configs/g12b_w400_v1.h
+ */
+
+#ifndef __BOOT_LITE_G12B_W400_V1_H__
+#define __BOOT_LITE_G12B_W400_V1_H__
+
+/* CPU */
+#define CONFIG_CPU_CLK				1200
+
+/* Power */
+#define CONFIG_VCCK_INIT_VOLTAGE		800
+#define CONFIG_VDDEE_INIT_VOLTAGE		840
+#define CONFIG_VDDEE_SLEEP_VOLTAGE		770
+
+/* Customer */
+#define CONFIG_AML_CUSTOMER_ID			0
+
+/* CEC */
+#define CONFIG_CEC_OSD_NAME			"AML-A311D-CC"
+#define CONFIG_CEC_WAKEUP
+
+/* IR Remote */
+#define CONFIG_IR_REMOTE_POWER_UP_KEY_VAL1	0xe31cdf00
+#define CONFIG_IR_REMOTE_POWER_UP_KEY_VAL2	0xe31adf00
+#define CONFIG_IR_REMOTE_POWER_UP_KEY_VAL3	0xe348df00
+#define CONFIG_IR_REMOTE_POWER_UP_KEY_VAL4	0xe31cdf00
+#define CONFIG_IR_REMOTE_POWER_UP_KEY_VAL5	0xe3f1df00
+#define CONFIG_IR_REMOTE_POWER_UP_KEY_VAL6	0xFFFFFFFF
+#define CONFIG_IR_REMOTE_POWER_UP_KEY_VAL7	0xFFFFFFFF
+#define CONFIG_IR_REMOTE_POWER_UP_KEY_VAL8	0xFFFFFFFF
+#define CONFIG_IR_REMOTE_POWER_UP_KEY_VAL9	0xFFFFFFFF
+
+/* ADC */
+#define CONFIG_ADC_POWER_KEY_CHAN		2
+#define CONFIG_ADC_POWER_KEY_VAL		0
+
+#endif
