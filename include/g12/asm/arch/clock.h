@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: (GPL-2.0+ OR MIT) */
 /*
- * arch/arm/include/asm/arch-g12b/clock.h
+ * arch/arm/include/asm/arch-g12a/clock.h
  *
  * Copyright (C) 2020 Amlogic, Inc. All rights reserved.
  *
@@ -21,6 +21,7 @@ __u32 get_misc_pll_clk(void);
 __u32 get_clk81(void);
 int clk_get_rate(unsigned clksrc);
 unsigned long clk_util_clk_msr(unsigned long clk_mux);
+unsigned long clk_util_ring_msr(unsigned long clk_mux);
 unsigned long clk_util_clk_ring_msr(unsigned long clk_mux);
 
 int clk_msr(int index);
