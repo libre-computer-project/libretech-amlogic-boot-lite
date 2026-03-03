@@ -237,7 +237,7 @@ function usage() {
         ./$(basename $0) [target_name]
 
     Example:
-    1) ./$(basename $0) g12b_w400_v1
+    1) ./$(basename $0) aml-a311d-cc
 
 EOF
 	exit 1
