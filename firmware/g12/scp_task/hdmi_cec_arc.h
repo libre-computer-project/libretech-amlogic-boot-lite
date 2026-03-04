@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: (GPL-2.0+ OR MIT) */
 /*
- * arch/arm/cpu/armv8/g12b/firmware/scp_task/hdmi_cec_arc.h
+ * firmware/g12/scp_task/hdmi_cec_arc.h
  *
  * Copyright (C) 2020 Amlogic, Inc. All rights reserved.
  *
@@ -9,27 +9,7 @@
 #ifndef _HDMI_CEC_ARC_H
 #define _HDMI_CEC_ARC_H
 
-#ifndef CONFIG_CEC_OSD_NAME
-#define CONFIG_CEC_OSD_NAME "AML_TV"
-#endif
-
-#define CEC_VERSION "g12b ceca ver:2020/08/20 mailbox\n"
-
-/* cec irq bit flags for AO_CEC_B */
-#define CECB_IRQ_TX_DONE		(1 << 0)
-#define CECB_IRQ_RX_EOM			(1 << 1)
-#define CECB_IRQ_TX_NACK		(1 << 2)
-#define CECB_IRQ_TX_ARB_LOST		(1 << 3)
-#define CECB_IRQ_TX_ERR_INITIATOR	(1 << 4)
-#define CECB_IRQ_RX_ERR_FOLLOWER	(1 << 5)
-#define CECB_IRQ_RX_WAKEUP		(1 << 6)
-#define CECB_IRQ_EN_MASK		(0xf << 0)
-
-/*CEC UI MASK*/
-#define CEC_FUNC_MASK                        0
-#define ONE_TOUCH_PLAY_MASK                  1
-#define ONE_TOUCH_STANDBY_MASK               2
-#define AUTO_POWER_ON_MASK                   3
+#define CEC_VERSION "g12 ceca ver:2020/10/20\n"
 
 /*source addr param to kernel define*/
 #define LOGIC_ADDR_MASK			0xFFFF0000
@@ -62,13 +42,9 @@ extern unsigned char hdmi_cec_func_config;
 void cec_node_init(void);
 unsigned int cec_handler(void);
 void cec_hw_reset(void);
-/* void cec_give_device_power_status(void); */
 void udelay(int i);
-void check_standby(void);
-/*int is_phy_addr_ready(cec_msg_t *msg);*/
 void cec_save_port_id(void);
 int cec_suspend_handle(void);
 int cec_suspend_wakeup_chk(void);
 void cec_start_config(void);
 #endif  /* _HDMI_CEC_ARC_H */
-

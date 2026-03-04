@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: (GPL-2.0+ OR MIT) */
 /*
- * arch/arm/cpu/armv8/g12b/firmware/scp_task/hdmi_cec_arc.c
+ * firmware/g12/scp_task/hdmi_cec_arc.c
  *
  * Copyright (C) 2020 Amlogic, Inc. All rights reserved.
  *
@@ -137,8 +137,13 @@ void cec_update_config_data(void *data, unsigned int size)
 
 void cec_update_phyaddress(unsigned int phyaddr)
 {
+	unsigned int data;
+
 	cec_mailbox.phy_addr = cec_mailbox.phy_addr & 0xffff0000;
 	cec_mailbox.phy_addr |= phyaddr & 0xffff;
+
+	data = (readl(P_AO_DEBUG_REG1) & 0xffff0000) | (phyaddr & 0xffff);
+	writel(data, P_AO_DEBUG_REG1);
 	cec_dbg_print32("update phyaddr:", phyaddr);
 	cec_dbg_prints("\n");
 }
@@ -260,7 +265,7 @@ void cec_hw_reset(void)
 {
 	unsigned int reg;
 
-	/*cec_dbg_prints("g12a cec a reset\n");*/
+	/*cec_dbg_prints("cec hw reset\n");*/
 
 	reg = (0 << 31) |
 		(0 << 30) |
@@ -398,35 +403,20 @@ static int remote_cec_ll_tx(unsigned char *msg, unsigned char len)
 
 static int ping_cec_ll_tx(unsigned char *msg, unsigned char len)
 {
-	int i;
-	int ret = 0;
-	unsigned int n = 900;
+	int ret = TX_ERROR;
+	unsigned int n = 800;
 	unsigned int reg;
 
-	ret = cec_rd_reg(CEC_RX_MSG_STATUS);
-	cec_dbg_print("rx stat:", ret);
-	ret = cec_rd_reg(CEC_TX_MSG_STATUS);
-	cec_dbg_print(", tx stat:", ret);
-	cec_dbg_prints("\n");
+	cec_trigger_tx(msg, len);
 
 	while (cec_rd_reg(CEC_TX_MSG_STATUS) == TX_BUSY) {
 		/*
 		 * waiting tx to idle if it is busy, other device may in tx state
 		 */
+		_udelay(500);
+		if (n-- <= 1)
+			break;
 	}
-	if (cec_rd_reg(CEC_TX_MSG_STATUS) == TX_ERROR)
-		cec_wr_reg(CEC_TX_MSG_CMD, TX_NO_OP);
-
-	for (i = 0; i < len; i++) {
-		cec_wr_reg(CEC_TX_MSG_0_HEADER + i, msg[i]);
-	}
-	cec_wr_reg(CEC_TX_MSG_LENGTH, len-1);
-	cec_wr_reg(CEC_TX_MSG_CMD, TX_REQ_CURRENT); //TX_REQ_NEXT
-	ret = cec_rd_reg(CEC_RX_MSG_STATUS);
-	cec_dbg_print("rx stat:", ret);
-	ret = cec_rd_reg(CEC_TX_MSG_STATUS);
-	cec_dbg_print(", tx stat:", ret);
-	cec_dbg_prints("\n");
 
 	while (1) {
 		reg = cec_rd_reg(CEC_TX_MSG_STATUS);
@@ -440,18 +430,18 @@ static int ping_cec_ll_tx(unsigned char *msg, unsigned char len)
 		if (reg == TX_ERROR) {
 			ret = TX_ERROR;
 			cec_wr_reg(CEC_TX_MSG_CMD, TX_NO_OP);
-			cec_dbg_prints("ping_cec_ll_tx:TX_ERROR\n");
+			cec_dbg_prints("ping_cec_ll_tx:TX_NACK\n");
 			break;
 		}
-		if (!(n--)) {
+
+		if (reg == TX_BUSY) {
 			cec_dbg_prints("ping_cec_ll_tx:TX_BUSY\n");
 			ret = TX_BUSY;
 			cec_wr_reg(CEC_TX_MSG_CMD, TX_NO_OP);
 			break;
 		}
-		if (reg != TX_BUSY) {
-			break;
-		}
+
+		break;
 	}
 
 	return ret;
@@ -491,8 +481,6 @@ static unsigned char log_addr_to_devtye(unsigned int addr)
 static void cec_report_physical_address(void)
 {
 	unsigned char msg[5];
-	/*unsigned char phy_addr_ab = (readl(AO_DEBUG_REG1) >> 8) & 0xff;*/
-	/*unsigned char phy_addr_cd = readl(AO_DEBUG_REG1) & 0xff;*/
 
 	msg[0] = ((cec_msg.log_addr & 0xf) << 4)| CEC_BROADCAST_ADDR;
 	msg[1] = CEC_OC_REPORT_PHYSICAL_ADDRESS;
@@ -525,6 +513,7 @@ static void cec_set_stream_path(void)
 			if ((phy_addr_ab == cec_msg.buf[cec_msg.rx_read_pos].msg[2]) &&
 			    (phy_addr_cd == cec_msg.buf[cec_msg.rx_read_pos].msg[3]))  {
 				cec_msg.cec_power = 0x1;
+				cec_msg.active_source = 1;
 				uart_puts("stream path power on\n");
 				memset(cec_otp_msg, 0, sizeof(cec_otp_msg));
 				cec_otp_msg[0] = msg_len;
@@ -547,12 +536,10 @@ void cec_routing_change(void)
 	if ((hdmi_cec_func_config >> CEC_FUNC_MASK) & 0x1) {
 		if ((hdmi_cec_func_config >> AUTO_POWER_ON_MASK) & 0x1) {
 			/* wake up if routing destination is self */
-			if (phy_addr_ab ==
-			    cec_msg.buf[cec_msg.rx_read_pos].msg[4] &&
-			    phy_addr_cd ==
-			    cec_msg.buf[cec_msg.rx_read_pos].msg[5]) {
+			if ((phy_addr_ab == cec_msg.buf[cec_msg.rx_read_pos].msg[4]) &&
+				(phy_addr_cd == cec_msg.buf[cec_msg.rx_read_pos].msg[5])) {
 				cec_msg.cec_power = 0x1;
-
+				cec_msg.active_source = 1;
 				uart_puts("routing chg power on\n");
 				memset(cec_otp_msg, 0, sizeof(cec_otp_msg));
 				cec_otp_msg[0] = msg_len;
@@ -601,16 +588,6 @@ static void cec_give_deck_status(int dst)
 
 	remote_cec_ll_tx(msg, 3);
 }
-
-/*static void cec_standby(void)
-{
-	unsigned char msg[2];
-
-	msg[0] = ((cec_msg.log_addr & 0xf) << 4) | CEC_BROADCAST_ADDR;
-	msg[1] = CEC_OC_STANDBY;
-
-	remote_cec_ll_tx(msg, 2);
-}*/
 
 static void cec_set_osd_name(int dst)
 {
@@ -675,8 +652,6 @@ static int is_playback_dev(int addr)
 
 int is_phy_addr_ready(cec_msg_t *msg)
 {
-	/*unsigned int source_addr = readl(AO_RTI_STATUS_REG1);*/
-
 	if (msg == NULL)
 		return 0;
 	if (((hdmi_cec_func_config >> CEC_FUNC_MASK) & 0x1) &&
@@ -786,7 +761,6 @@ static unsigned int cec_handle_message(void)
 				/* request active source needed */
 				phy_addr = 0xffff;
 				cec_msg.cec_power = 0x1;
-				/*writel(wake, P_AO_RTI_STATUS_REG1);*/
 				cec_wakup.wk_logic_addr = source;
 				cec_wakup.wk_phy_addr = phy_addr;
 				set_cec_val1(*((unsigned int *)&cec_wakup));
@@ -813,7 +787,6 @@ static unsigned int cec_handle_message(void)
 				uart_puts("source : 0x");
 				uart_put_hex(source, 8);
 				uart_puts("\n");
-				/*writel(wake, P_AO_RTI_STATUS_REG1);*/
 				cec_wakup.wk_logic_addr = source;
 				cec_wakup.wk_phy_addr = phy_addr;
 				set_cec_val1(*((unsigned int *)&cec_wakup));
@@ -961,22 +934,12 @@ unsigned int cec_handler(void)
 	return 0;
 }
 
-/*static void check_standby(void)
-{
-	if (((cec_msg.log_addr & 0xf) == 0) &&
-	    ((hdmi_cec_func_config >> CEC_FUNC_MASK) & 0x1) &&
-	    ((hdmi_cec_func_config >> ONE_TOUCH_STANDBY_MASK) & 0x1)) {
-		cec_standby();
-	}
-}*/
-
+static unsigned int retry = 0;
+static int i = 0;
+static int *probe = NULL;
 void cec_node_init(void)
 {
-	static int i = 0;
-	static unsigned int retry = 0;
 	static int regist_devs = 0;
-	static int *probe = NULL;
-
 	int tx_stat;
 	unsigned char msg[8];
 	unsigned int kern_log_addr = (readl(P_AO_DEBUG_REG1) >> 16) & 0xf;
@@ -1048,6 +1011,7 @@ void cec_node_init(void)
 	if (tx_stat == TX_BUSY) {   /* can't get cec bus */
 		retry++;
 		cec_hw_reset();
+		cec_set_log_addr(probe[i]);
 		if (!(retry & 0x03)) {
 			cec_dbg_print("retry too much, log_addr:0x", probe[i]);
 			uart_puts("\n");
@@ -1065,7 +1029,6 @@ void cec_node_init(void)
 		regist_devs = 0;
 		i = 0;
 		retry = 0;
-		/*remote_cec_ll_tx(msg, 3);*/
 		return;
 	} else if (tx_stat == TX_DONE) {
 		cec_dbg_print("somebody takes cec log_addr:0x", probe[i]);
@@ -1096,8 +1059,9 @@ int cec_suspend_wakeup_chk(void)
 				cec_save_port_id();
 				exit_reason = CEC_WAKEUP;
 				uart_puts("check wakeup\n");
+			} else {
+				uart_puts(".");
 			}
-			uart_puts(".");
 		} else {
 			exit_reason = CEC_WAKEUP;
 			uart_puts("timeout wakeup\n");
@@ -1152,6 +1116,12 @@ int cec_suspend_handle(void)
 
 void cec_start_config(void)
 {
+	retry = 0;
+	probe = NULL;
+	cec_msg.active_source = 0;
+	cec_msg.cec_power = 0;
+	cec_wait_addr = 0;
+	i = 0;
 	hdmi_cec_func_config = readl(P_AO_DEBUG_REG0);
 
 	if (cec_mailbox.cec_config & CEC_CFG_DBG_EN) {

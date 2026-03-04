@@ -281,7 +281,7 @@ int cec_queue_tx_msg(unsigned char *msg, unsigned char len)
 	return 0;
 }
 
-int cec_triggle_tx(unsigned char *msg, unsigned char len)
+int cec_trigger_tx(unsigned char *msg, unsigned char len)
 {
 	int i;
 
@@ -303,7 +303,7 @@ int cec_triggle_tx(unsigned char *msg, unsigned char len)
 int remote_cec_ll_tx(unsigned char *msg, unsigned char len)
 {
 	cec_queue_tx_msg(msg, len);
-	cec_triggle_tx(msg, len);
+	cec_trigger_tx(msg, len);
 
 	return 0;
 }
@@ -664,7 +664,7 @@ unsigned int cec_handler(void)
 		s_idx = cec_tx_msgs.send_idx;
 		if (cec_tx_msgs.send_idx != cec_tx_msgs.queue_idx) {
 			cec_dbg_prints("TX_OK\n");
-			cec_triggle_tx(cec_tx_msgs.msg[s_idx].buf,
+			cec_trigger_tx(cec_tx_msgs.msg[s_idx].buf,
 				       cec_tx_msgs.msg[s_idx].len);
 		} else {
 			cec_dbg_prints("TX_END\n");
@@ -682,7 +682,7 @@ unsigned int cec_handler(void)
 			s_idx = cec_tx_msgs.send_idx;
 			if (cec_tx_msgs.msg[s_idx].retry < 5) {
 				cec_tx_msgs.msg[s_idx].retry++;
-				cec_triggle_tx(cec_tx_msgs.msg[s_idx].buf,
+				cec_trigger_tx(cec_tx_msgs.msg[s_idx].buf,
 					       cec_tx_msgs.msg[s_idx].len);
 			} else {
 				cec_dbg_prints("TX retry too much, abort msg\n");
@@ -694,8 +694,8 @@ unsigned int cec_handler(void)
 
 	 case TX_IDLE:
 		s_idx = cec_tx_msgs.send_idx;
-		if (cec_tx_msgs.send_idx != cec_tx_msgs.queue_idx) { // triggle tx if idle
-			cec_triggle_tx(cec_tx_msgs.msg[s_idx].buf,
+		if (cec_tx_msgs.send_idx != cec_tx_msgs.queue_idx) { // trigger tx if idle
+			cec_trigger_tx(cec_tx_msgs.msg[s_idx].buf,
 				       cec_tx_msgs.msg[s_idx].len);
 		}
 		busy_count = 0;
@@ -749,7 +749,6 @@ void cec_node_init(void)
 
 		cec_msg.power_status = 1;
 		cec_msg.cec_power = 0;
-		cec_msg.test = 0x0;
 		cec_tx_msgs.send_idx = 0;
 		cec_tx_msgs.queue_idx = 0;
 		cec_tx_buf_init();

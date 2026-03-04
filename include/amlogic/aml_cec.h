@@ -21,37 +21,61 @@
 #define CEC_BROADCAST_ADDR 0xf
 #define CEC_VERSION_14A 5
 
-//=========ao cec a==================================
-//cec a: read only
+/*=========== CEC-A register offsets ===========*/
+
+/* read/write */
+#define CEC_TX_MSG_0_HEADER        0x00
+#define CEC_TX_MSG_LENGTH          0x10
+#define CEC_TX_MSG_CMD             0x11
+#define CEC_TX_WRITE_BUF           0x12
+#define CEC_TX_CLEAR_BUF           0x13
+#define CEC_RX_MSG_CMD             0x14
+#define CEC_RX_CLEAR_BUF           0x15
+#define CEC_LOGICAL_ADDR0          0x16
+#define CEC_CLOCK_DIV_H            0x1B
+#define CEC_CLOCK_DIV_L            0x1C
+
+/* read/write */
+#define CEC_RX_MSG_0_HEADER        0x80
+
+/* read only */
 #define CEC_RX_MSG_LENGTH          0x90
 #define CEC_RX_MSG_STATUS          0x91
 #define CEC_RX_NUM_MSG             0x92
 #define CEC_TX_MSG_STATUS          0x93
 #define CEC_TX_NUM_MSG             0x94
 
-//cec a: tx_msg_cmd definition
-#define TX_NO_OP                0  // No transaction
-#define TX_REQ_CURRENT          1  // Transmit earliest message in buffer
-#define TX_ABORT                2  // Abort transmitting earliest message
-#define TX_REQ_NEXT             3  // Overwrite earliest message in buffer and transmit next message
+/* AO CEC timing registers */
+#define AO_CEC_TXTIME_17MS_BIT7_0               0x40
+#define AO_CEC_TXTIME_17MS_BIT10_8              0x41
+#define AO_CEC_TXTIME_2BIT_BIT7_0               0x42
+#define AO_CEC_TXTIME_2BIT_BIT10_8              0x43
+#define AO_CEC_TXTIME_4BIT_BIT7_0               0x44
+#define AO_CEC_TXTIME_4BIT_BIT10_8              0x45
 
-//cec a: tx_msg_status definition
-#define TX_IDLE                 0  // No transaction
-#define TX_BUSY                 1  // Transmitter is busy
-#define TX_DONE                 2  // Message has been successfully transmitted
-#define TX_ERROR                3  // Message has been transmitted with error
+/* tx_msg_cmd definition */
+#define TX_NO_OP                0  /* No transaction */
+#define TX_REQ_CURRENT          1  /* Transmit earliest message in buffer */
+#define TX_ABORT                2  /* Abort transmitting earliest message */
+#define TX_REQ_NEXT             3  /* Overwrite earliest message in buffer and transmit next message */
 
-//cec a: rx_msg_cmd
-#define RX_NO_OP                0  // No transaction
-#define RX_ACK_CURRENT          1  // Read earliest message in buffer
-#define RX_DISABLE              2  // Disable receiving latest message
-#define RX_ACK_NEXT             3  // Clear earliest message from buffer and read next message
+/* tx_msg_status definition */
+#define TX_IDLE                 0  /* No transaction */
+#define TX_BUSY                 1  /* Transmitter is busy */
+#define TX_DONE                 2  /* Message has been successfully transmitted */
+#define TX_ERROR                3  /* Message has been transmitted with error */
 
-//cec a: rx_msg_status
-#define RX_IDLE                 0  // No transaction
-#define RX_BUSY                 1  // Receiver is busy
-#define RX_DONE                 2  // Message has been received successfully
-#define RX_ERROR                3  // Message has been received with error
+/* rx_msg_cmd */
+#define RX_NO_OP                0  /* No transaction */
+#define RX_ACK_CURRENT          1  /* Read earliest message in buffer */
+#define RX_DISABLE              2  /* Disable receiving latest message */
+#define RX_ACK_NEXT             3  /* Clear earliest message from buffer and read next message */
+
+/* rx_msg_status */
+#define RX_IDLE                 0  /* No transaction */
+#define RX_BUSY                 1  /* Receiver is busy */
+#define RX_DONE                 2  /* Message has been received successfully */
+#define RX_ERROR                3  /* Message has been received with error */
 
 
 /*
@@ -161,7 +185,7 @@ typedef struct {
 } cec_msg_buf_t;
 
 typedef struct {
-	cec_msg_buf_t buf[2];          /* message memory */
+	cec_msg_buf_t buf[4];          /* message memory */
 	unsigned char power_status;
 	unsigned char log_addr;
 	unsigned char cec_power;
@@ -180,7 +204,4 @@ typedef struct {
 
 extern cec_msg_t cec_msg;
 
-extern int cec_hw_init(int logic_addr, unsigned char fun_cfg);
-
 #endif/*_AML_CEC_H*/
-
