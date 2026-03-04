@@ -6,12 +6,25 @@
 
 source fip/variables.sh
 source fip/lib.sh
-source fip/build_bl2.sh
-source fip/build_bl30.sh
 source fip/build_bl31.sh
-source fip/build_bl32.sh
-source fip/build_bl33.sh
-source fip/build_bl40.sh
+
+function uboot_config_list() {
+	echo "      ******boot-lite configs******"
+	for file in configs/*.sh; do
+		echo "          $(basename ${file%.sh})"
+	done
+	echo "      ***************************"
+}
+
+function copy_bl33() {
+	# In boot-lite, bl33 (u-boot.bin) is not built here.
+	# It will be provided externally by the libretech-builder U-Boot build.
+	# For firmware-only builds, a dummy bl33.bin is created.
+	if [ ! -f "${FIP_BUILD_FOLDER}bl33.bin" ]; then
+		echo "boot-lite: creating dummy bl33.bin for firmware packaging"
+		dd if=/dev/zero of=${FIP_BUILD_FOLDER}bl33.bin bs=1024 count=64 2>/dev/null
+	fi
+}
 
 function init_variable_early() {
 	# source board config
