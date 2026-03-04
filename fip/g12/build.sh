@@ -25,10 +25,6 @@ function init_vari() {
 }
 
 function fix_blx() {
-	#bl2 file size 41K, bl21 file size 3K (file size not equal runtime size)
-	#total 44K
-	#after encrypt process, bl2 add 4K header, cut off 4K tail
-
 	#bl2 file size 56K, acs file size 4K
 	#total 60K
 	#after encrypt process, bl2 add 4K header, cut off 4K tail
@@ -58,6 +54,11 @@ function fix_blx() {
 
 	# blx_size: blx.bin size, zero_size: fill with zeros
 	blx_size=`du -b $1 | awk '{print int($1)}'`
+	if [ $blx_size -gt $blx_bin_limit ]; then
+		echo "Error: $7 ($1) too big. $blx_size > $blx_bin_limit"
+		exit 1
+	fi
+
 	zero_size=$blx_bin_limit-$blx_size
 	dd if=/dev/zero of=$2 bs=1 count=$zero_size
 	cat $1 $2 > $3
@@ -135,10 +136,7 @@ function build_fip() {
 		${BUILD_PATH}/bl30_new.bin \
 		bl30
 
-	# acs_tool process ddr timing and configurable parameters
-	#python ${FIP_FOLDER}/acs_tool.pyc ${BUILD_PATH}/${AML_BL2_NAME} ${BUILD_PATH}/bl2_acs.bin ${BUILD_PATH}/acs.bin 0
-
-	# fix bl2/bl21
+	# fix bl2/acs
 	fix_blx \
 		${BUILD_PATH}/bl2.bin \
 		${BUILD_PATH}/zero_tmp \
@@ -183,17 +181,28 @@ function package() {
 	fi
 
 	if [ "y" == "${CONFIG_AML_SIGNED_UBOOT}" ]; then
+
 		mv -f ${BUILD_PATH}/bl33.bin  ${BUILD_PATH}/bl33.bin.org
 		encrypt_step --bl3sig  --input ${BUILD_PATH}/bl33.bin.org --output ${BUILD_PATH}/bl33.bin.org.lz4 --compress lz4 --level v3 --type bl33
 		#get LZ4 format bl33 image from bl33.bin.enc with offset 0x720
 		dd if=${BUILD_PATH}/bl33.bin.org.lz4 of=${BUILD_PATH}/bl33.bin bs=1 skip=1824 >& /dev/null
 
-		list_pack="${BUILD_PATH}/bl2_new.bin ${BUILD_PATH}/bl30_new.bin ${BUILD_PATH}/bl31.img ${BUILD_PATH}/bl32.img ${BUILD_PATH}/bl33.bin"
+		list_pack="${BUILD_PATH}/bl2_new.bin ${BUILD_PATH}/bl30_new.bin ${BUILD_PATH}/bl31.img ${BUILD_PATH}/bl32.img ${BUILD_PATH}/bl33.bin ${BUILD_PATH}/bl40.bin"
 		list_pack="$list_pack ${FIP_FOLDER}/${CUR_SOC}/*.fw"
 		u_pack=${BUILD_FOLDER}/"$(basename ${BOARD_DIR})"-u-boot.aml.zip
 		zip -j $u_pack ${list_pack} >& /dev/null
 
-		${FIP_FOLDER}/stool/sign.sh -s ${CUR_SOC} -z $u_pack -o ${BUILD_FOLDER} -r ${UBOOT_SRC_FOLDER}/${BOARD_DIR}/aml-key -a ${UBOOT_SRC_FOLDER}/${BOARD_DIR}/aml-key
+		if [ -f ${BUILD_PATH}/bl40.bin ]; then
+			if [ $CONFIG_SIGN_BL40 ]; then
+				bl40_option="-m -d"
+			else
+				bl40_option="-m -m"
+			fi
+		else
+			bl40_option=
+		fi
+
+		${FIP_FOLDER}/stool/sign.sh -s ${CUR_SOC} -z $u_pack -o ${BUILD_FOLDER} -r ${UBOOT_SRC_FOLDER}/${BOARD_DIR}/aml-key -a ${UBOOT_SRC_FOLDER}/${BOARD_DIR}/aml-key $bl40_option
 
 		if [ "y" == "${CONFIG_AML_CRYPTO_IMG}" ]; then
 				${FIP_FOLDER}/stool/sign.sh -s ${CUR_SOC} -p ${UBOOT_SRC_FOLDER}/${BOARD_DIR} -o ${BUILD_FOLDER} -r ${UBOOT_SRC_FOLDER}/${BOARD_DIR}/aml-key -a ${UBOOT_SRC_FOLDER}/${BOARD_DIR}/aml-key
