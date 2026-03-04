@@ -1,4 +1,5 @@
 #!/bin/bash
+set -eE
 #
 # boot-lite mk_script.sh
 # Firmware build without U-Boot dependency
@@ -267,13 +268,13 @@ EOF
 }
 
 function main() {
-	if [ -z $1 ]; then
+	if [ -z "$1" ]; then
 		usage
 		return
 	fi
 
 	MAIN_FOLDER=$(pwd)
-	build $@
+	build "$@"
 }
 
-main $@
+main "$@"

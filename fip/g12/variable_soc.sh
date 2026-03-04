@@ -17,7 +17,7 @@ declare -a BIN_PATH=("null" "null" "null" "null")
 
 # variables
 declare -a CUR_REV # current version of each blx
-declare -a BLX_READY=("false", "false", "false", "false") # blx build/get flag
+declare -a BLX_READY=("false" "false" "false" "false") # blx build/get flag
 
 # package variables
 declare BL33_COMPRESS_FLAG=""
