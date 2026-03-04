@@ -219,7 +219,8 @@ function build() {
 	# Compile DDR parse tool if needed
 	prepare_tools
 
-	# Source SOC-specific build/encrypt functions
+	# Source common build functions, then SOC-specific overrides
+	source ${FIP_FOLDER}build_common.sh
 	source ${FIP_FOLDER}${soc_fip}/build.sh
 
 	# Read BOARD_DIR from config

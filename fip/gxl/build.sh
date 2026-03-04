@@ -1,29 +1,5 @@
 #!/bin/bash
 
-# include uboot pre-build macros
-#declare CONFIG_FILE=("${buildtree}/.config")
-#declare AUTOCFG_FILE=("${buildtree}/include/autoconf.mk")
-
-function init_vari() {
-	#source ${CONFIG_FILE} &> /dev/null # ignore warning/error
-	#source ${AUTOCFG_FILE} &> /dev/null # ignore warning/error
-
-	AML_BL2_NAME="bl2.bin"
-	AML_KEY_BLOB_NAME="aml-user-key.sig"
-
-	if [ "y" == "${CONFIG_AML_SECURE_BOOT_V3}" ]; then
-		V3_PROCESS_FLAG="--level v3"
-	fi
-
-	if [ "y" == "${CONFIG_AML_BL33_COMPRESS_ENABLE}" ]; then
-		BL33_COMPRESS_FLAG="--compress lz4"
-	fi
-
-	if [ "y" == "${CONFIG_FIP_IMG_SUPPORT}" ]; then
-		BL3X_SUFFIX="img"
-	fi
-}
-
 function fix_blx() {
 	#bl2 file size 41K, bl21 file size 3K (file size not equal runtime size)
 	#total 44K
@@ -73,22 +49,6 @@ function fix_blx() {
 	rm $2
 }
 
-function cleanup() {
-	rm -f ${BUILD_PATH}/bl*.enc ${BUILD_PATH}/bl2*.sig
-	rm -f ${BUILD_PATH}/boot_new.bin
-}
-
-function encrypt_step() {
-	dbg "encrypt: $@"
-	local ret=0
-	./${FIP_FOLDER}${CUR_SOC}/aml_encrypt_${CUR_SOC} $@
-	ret=$?
-	if [ 0 != $ret ]; then
-		echo "Err! aml_encrypt_${CUR_SOC} return $ret"
-		exit $ret
-	fi
-}
-
 function encrypt() {
 	# part1 for new soc flow(besides gxb/gxtvbb)
 	if [ "y" == "${CONFIG_AML_SECURE_BOOT_V3}" ]; then
@@ -114,16 +74,11 @@ function encrypt() {
 	encrypt_step --bootmk  --output ${BUILD_PATH}/u-boot.bin \
 		--bl2   ${BUILD_PATH}/bl2.n.bin.sig  --bl30  ${BUILD_PATH}/bl30_new.bin.enc  \
 		--bl31  ${BUILD_PATH}/bl31.${BL3X_SUFFIX}.enc ${FIP_BL32_PROCESS} --bl33  ${BUILD_PATH}/bl33.bin.enc ${V3_PROCESS_FLAG}
-	# part1 end
-	# part1 for old soc (gxb/gxtvbb)
-	#encrypt_step --bootsig --input ${BUILD_PATH}/boot_new.bin --output ${BUILD_PATH}/u-boot.bin
 
 	if [ "y" == "${CONFIG_AML_CRYPTO_UBOOT}" ]; then
-		# new soc only (besides gxb/gxtvbb)
 		encrypt_step --efsgen --amluserkey ${UBOOT_SRC_FOLDER}/${BOARD_DIR}/${AML_KEY_BLOB_NAME} \
 				--output ${BUILD_PATH}/u-boot.bin.encrypt.efuse ${V3_PROCESS_FLAG}
 
-		# for all soc
 		encrypt_step --bootsig --input ${BUILD_PATH}/u-boot.bin --amluserkey ${UBOOT_SRC_FOLDER}/${BOARD_DIR}/${AML_KEY_BLOB_NAME} \
 			--aeskey enable --output ${BUILD_PATH}/u-boot.bin.encrypt ${V3_PROCESS_FLAG}
 	fi
@@ -178,11 +133,6 @@ function build_fip() {
 	cat ${BUILD_PATH}/bl2_new.bin ${BUILD_PATH}/fip.bin > ${BUILD_PATH}/boot_new.bin
 
 	return
-}
-
-function copy_other_soc() {
-	# boot-lite: firmware binaries already built by build_firmware()
-	echo "boot-lite: firmware binaries ready in ${BUILD_PATH}"
 }
 
 function package() {
