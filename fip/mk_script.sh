@@ -209,14 +209,18 @@ function build() {
 	# Load board config
 	init_variable_early $1
 
+	# Map SOC to shared fip directory
+	local soc_fip="${CUR_SOC}"
+	case "${CUR_SOC}" in g12a|g12b) soc_fip="g12" ;; esac
+
 	# Source SOC-specific variables
-	source ${FIP_FOLDER}${CUR_SOC}/variable_soc.sh
+	source ${FIP_FOLDER}${soc_fip}/variable_soc.sh
 
 	# Compile DDR parse tool if needed
 	prepare_tools
 
 	# Source SOC-specific build/encrypt functions
-	source ${FIP_FOLDER}${CUR_SOC}/build.sh
+	source ${FIP_FOLDER}${soc_fip}/build.sh
 
 	# Read BOARD_DIR from config
 	init_variable_late
