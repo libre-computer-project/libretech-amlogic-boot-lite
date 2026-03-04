@@ -82,6 +82,11 @@ function build_firmware() {
 	# Build acs.bin and bl301.bin from extracted firmware source
 	local target=$1
 	local fw_src="firmware/${CUR_SOC}"
+	# G12A/G12B share acs build
+	local acs_src="${fw_src}"
+	case "${CUR_SOC}" in
+		g12a|g12b) acs_src="firmware/g12" ;;
+	esac
 	local board_dir="${BOARD_DIR}"
 	local build_dir="fip/_fw_build"
 	local main_dir=$(pwd)
@@ -106,8 +111,8 @@ CFGEOF
 
 	# Build acs.bin
 	echo "Building acs.bin for ${target}..."
-	if [ -d "${fw_src}/acs" ]; then
-		cd "${fw_src}/acs"
+	if [ -d "${acs_src}/acs" ]; then
+		cd "${acs_src}/acs"
 		make clean 2>/dev/null || true
 		make all \
 			buildsrc="${main_dir}" \

@@ -29,12 +29,14 @@ CFLAGS_CPU=-march=$(ARM_ARCH) -mcpu=$(ARM_CPU) -mthumb -Os -mno-sched-prolog
 # FPU compilation flags
 CFLAGS_FPU-$(CONFIG_FPU)=-mfpu=fpv4-sp-d16 -mfloat-abi=hard
 
+G12_SHARED=$(buildsrc)/firmware/g12/scp_task
+
 CFLAGS_INCLUDE=-I$(buildtree)/include/ \
                -I$(buildsrc)/configs/ \
                -I$(buildsrc)/build/include/ \
                -I$(buildsrc)/include/ \
-               -I$(buildsrc)/arch/arm/include/ \
                -I. \
+               -I$(G12_SHARED) \
                -I./include \
                -I./build
 
@@ -53,10 +55,10 @@ LDFLAGS=-Bstatic
 # Output directory for build objects
 obj=$(buildtree)/scp_task
 
-vpath %.lds ./
-vpath %.S ./
+vpath %.lds ./ $(G12_SHARED)
+vpath %.S ./ $(G12_SHARED)
 vpath %.c $(VPATH_LIST)
-vpath %.c ./
+vpath %.c ./ $(G12_SHARED)
 
 #OBJS = user_task_entry.o
 OBJS = task_entry.o

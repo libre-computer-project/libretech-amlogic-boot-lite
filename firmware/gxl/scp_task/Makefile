@@ -33,7 +33,6 @@ CFLAGS_INCLUDE=-I$(buildtree)/include/ \
                -I$(buildsrc)/configs/ \
                -I$(buildsrc)/build/include/ \
                -I$(buildsrc)/include/ \
-               -I$(buildsrc)/arch/arm/include/ \
                -I. \
                -I./include \
                -I./build
