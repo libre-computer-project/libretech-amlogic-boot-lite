@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: (GPL-2.0+ OR MIT) */
 /*
- * arch/arm/include/asm/arch-g12a/regs.h
+ * include/g12/asm/arch/regs.h
  *
  * Copyright (C) 2020 Amlogic, Inc. All rights reserved.
  *
@@ -6311,6 +6311,9 @@
 #define P_DOS_SW_RESET4                            (volatile unsigned int *)((0x3f37  << 2) + 0xff620000)
 #define   DOS_GCLK_EN4                             (0x3f38)
 #define P_DOS_GCLK_EN4                             (volatile unsigned int *)((0x3f38  << 2) + 0xff620000)
+#define   DOS_MEM_PD_VP9DEC                        (0x3f39)
+#define P_DOS_MEM_PD_VP9DEC                        (volatile unsigned int *)((0x3f39  << 2) + 0xff620000)
+/* G12A alias for same register */
 #define   DOS_MEM_PD_WAVE420L                      (0x3f39)
 #define P_DOS_MEM_PD_WAVE420L                      (volatile unsigned int *)((0x3f39  << 2) + 0xff620000)
 // bit[31]    mcrcc_stall_en
@@ -24144,6 +24147,8 @@
 #define VIU2_OSD1_MATRIX_PRE_OFFSET0_1             0x1e7b
 #define VIU2_OSD1_MATRIX_PRE_OFFSET2               0x1e7c
 #define VIU2_OSD1_MATRIX_EN_CTRL                   0x1e7d
+#define VIU2_RMIF_CTRL0                            0x1e80
+#define VIU2_RMIF_CTRL1                            0x1e81
 // synopsys translate_off
 // synopsys translate_on
 //

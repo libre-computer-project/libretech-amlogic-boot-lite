@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: (GPL-2.0+ OR MIT) */
 /*
- * arch/arm/cpu/armv8/g12a/firmware/scp_task/scp_remote.c
+ * firmware/g12/scp_task/scp_remote.c
  *
  * Copyright (C) 2020 Amlogic, Inc. All rights reserved.
  *
@@ -28,8 +28,16 @@ typedef struct remote_pwrkeys {
 }remote_pwrkeys_t;
 
 remote_pwrkeys_t pwr_keys_list;
-unsigned int usr_pwr_key = 0x3ac5bd02; // map 'info' to 'netflix'
-unsigned int usr_pwr_key_1 = 0x9c637788; // G10/G20
+
+#ifndef CONFIG_IR_REMOTE_USR_PWR_KEY
+#define CONFIG_IR_REMOTE_USR_PWR_KEY 0xffffffff
+#endif
+#ifndef CONFIG_IR_REMOTE_USR_PWR_KEY_1
+#define CONFIG_IR_REMOTE_USR_PWR_KEY_1 0xffffffff
+#endif
+
+unsigned int usr_pwr_key = CONFIG_IR_REMOTE_USR_PWR_KEY;
+unsigned int usr_pwr_key_1 = CONFIG_IR_REMOTE_USR_PWR_KEY_1;
 
 //24M
 static const reg_remote RDECODEMODE_NEC[] = {
@@ -272,10 +280,6 @@ static unsigned int kk[] = {
 static int init_remote(void)
 {
 	return 0;
-	/*uart_put_hex(readl(AO_IR_DEC_STATUS), 32);
-	uart_put_hex(readl(AO_IR_DEC_FRAME), 32);
-	init_custom_trigger();
-	return 0;*/
 }
 
 /*can be called in pwr_ctrl.c*/

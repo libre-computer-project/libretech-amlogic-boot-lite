@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: (GPL-2.0+ OR MIT) */
 /*
- * arch/arm/include/asm/arch-g12a/sd_emmc.h
+ * include/g12/asm/arch/sd_emmc.h
  *
  * Copyright (C) 2020 Amlogic, Inc. All rights reserved.
  *
@@ -143,9 +143,9 @@ struct aml_card_sd_info
 	struct mmc_config cfg;
 	struct sd_emmc_global_regs *sd_emmc_reg;
 	dma_addr_t		desc_dma_addr;
+	unsigned int win_start;
 	unsigned int cmd_c;
 	struct tuning_para *para;
-	unsigned int win_start;
 #ifdef AML_CARD_SD_INFO_DETAILED
 	int  (* sd_emmc_init)(unsigned port,struct aml_card_sd_info *sdio);
 	int  (* sd_emmc_detect)(unsigned port,struct aml_card_sd_info *sdio);
@@ -166,8 +166,8 @@ extern struct aml_card_sd_info *cpu_sd_emmc_get(unsigned port);
 extern int cpu_sd_emmc_init(unsigned port);
 extern void cpu_sd_emmc_pwr_prepare(unsigned port);
 struct mmc;//mmc is struct mmc , to avoid include mmc.h , declare it
+extern void sd_emmc_register(struct aml_card_sd_info *);
 extern int sd_emmc_detect(unsigned port);
-extern void               sd_emmc_register(struct aml_card_sd_info *);
 extern void sd_emmc_para_config(struct sd_emmc_global_regs *reg,
 		unsigned int clock, unsigned int port);
 #endif

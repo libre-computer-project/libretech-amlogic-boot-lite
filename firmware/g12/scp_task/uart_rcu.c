@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: (GPL-2.0+ OR MIT) */
 /*
- * arch/arm/cpu/armv8/g12a/firmware/scp_task/uart_rcu.c
+ * firmware/g12/scp_task/uart_rcu.c
  *
  * Copyright (C) 2020 Amlogic, Inc. All rights reserved.
  *
